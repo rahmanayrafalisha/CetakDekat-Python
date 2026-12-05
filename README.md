@@ -6,13 +6,13 @@ CetakDekat merupakan aplikasi sederhana berbasis Python yang digunakan untuk men
 Project ini dikembangkan sebagai tugas UAS/UAP mata kuliah Pemrograman Terstruktur.
 
 ## Fitur Aplikasi
-1. Menampilkan daftar tempat fotocopy.
+1. Melihat daftar tempat fotocopy.
 2. Menambahkan data tempat fotocopy.
 3. Mengubah data tempat fotocopy.
 4. Menghapus data tempat fotocopy.
-5. Mencari data berdasarkan ID, nama, atau kategori.
-6. Mengurutkan data berdasarkan nama dan harga.
-7. Menghitung biaya layanan fotocopy dan cetak dokumen.
+5. Mencari tempat fotocopy berdasarkan kata kunci.
+6. Mengurutkan data tempat fotocopy.
+7. Menghitung perkiraan biaya fotocopy.
 8. Menyimpan data menggunakan file CSV.
 
 ## Teknologi yang Digunakan
