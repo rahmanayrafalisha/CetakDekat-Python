@@ -3,7 +3,7 @@ from tkinter import ttk, messagebox
 
 from models import TempatFotocopy
 from storage import baca_data, simpan_data
-from services import cari_data, urutkan_data, hitung_total
+from services import cari_data, urutkan_data, filter_data, hitung_total
 from validasi import validasi_teks, validasi_angka
 
 
@@ -15,12 +15,12 @@ class CetakDekatApp:
         self.root.configure(bg="#FCEEF3")
 
         self.daftar_data = baca_data()
+        self.urutan_aktif = False
 
         self.buat_tampilan()
         self.tampilkan_data()
 
     def buat_tampilan(self):
-        # Judul aplikasi
         header = tk.Frame(self.root, bg="#B9DDF2", pady=15)
         header.pack(fill="x")
 
@@ -40,7 +40,6 @@ class CetakDekatApp:
             fg="#477DA8"
         ).pack()
 
-        # Bagian utama
         utama = tk.Frame(self.root, bg="#FCEEF3", padx=20, pady=15)
         utama.pack(fill="both", expand=True)
 
@@ -81,9 +80,52 @@ class CetakDekatApp:
             width=10
         ).pack(side="left", padx=5)
 
+        # Penyaringan kategori
+        bagian_filter = tk.Frame(utama, bg="#FCEEF3")
+        bagian_filter.pack(fill="x", pady=8)
+
+        tk.Label(
+            bagian_filter,
+            text="Filter Kategori:",
+            bg="#FCEEF3",
+            fg="#477DA8",
+            font=("Arial", 10, "bold")
+        ).pack(side="left")
+
+        daftar_kategori = sorted(set(
+            data["kategori"] for data in self.daftar_data
+        ))
+
+        self.pilihan_filter = ttk.Combobox(
+            bagian_filter,
+            values=["Semua Kategori"] + daftar_kategori,
+            state="readonly",
+            width=25
+        )
+        self.pilihan_filter.set("Semua Kategori")
+        self.pilihan_filter.pack(side="left", padx=8)
+
+        tk.Button(
+            bagian_filter,
+            text="Terapkan Filter",
+            command=self.terapkan_filter,
+            bg="#B9DDF2",
+            fg="#477DA8",
+            width=15
+        ).pack(side="left")
+
+        tk.Button(
+            bagian_filter,
+            text="Reset Filter",
+            command=self.reset_filter,
+            bg="#F4C6D7",
+            fg="#477DA8",
+            width=12
+        ).pack(side="left", padx=5)
+
         # Pengurutan
         bagian_urut = tk.Frame(utama, bg="#FCEEF3")
-        bagian_urut.pack(fill="x", pady=10)
+        bagian_urut.pack(fill="x", pady=8)
 
         tk.Label(
             bagian_urut,
@@ -94,7 +136,12 @@ class CetakDekatApp:
 
         self.pilihan_urut = ttk.Combobox(
             bagian_urut,
-            values=["Nama", "Harga Hitam Putih", "Harga Warna", "Harga Cetak"],
+            values=[
+                "Nama",
+                "Harga Hitam Putih",
+                "Harga Warna",
+                "Harga Cetak"
+            ],
             state="readonly",
             width=22
         )
@@ -160,7 +207,6 @@ class CetakDekatApp:
             command=self.tabel.yview
         )
         self.tabel.configure(yscrollcommand=scroll.set)
-
         self.tabel.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
 
@@ -210,35 +256,67 @@ class CetakDekatApp:
                 )
             )
 
-    def cari(self):
-        kata_kunci = self.input_cari.get()
-        hasil = cari_data(self.daftar_data, kata_kunci)
+    # Menggabungkan pencarian, filter, dan pengurutan
+    def perbarui_tampilan(self):
+        hasil = self.daftar_data
+
+        kategori = self.pilihan_filter.get()
+
+        if kategori != "Semua Kategori":
+            hasil = filter_data(hasil, kategori=kategori)
+
+        kata_kunci = self.input_cari.get().strip()
+
+        if kata_kunci:
+            hasil = cari_data(hasil, kata_kunci)
+
+        if self.urutan_aktif:
+            pilihan = self.pilihan_urut.get()
+
+            kolom = {
+                "Nama": "nama",
+                "Harga Hitam Putih": "harga_hitam_putih",
+                "Harga Warna": "harga_warna",
+                "Harga Cetak": "harga_cetak"
+            }
+
+            hasil = urutkan_data(hasil, kolom[pilihan])
+
         self.tampilkan_data(hasil)
+
+    def cari(self):
+        self.perbarui_tampilan()
 
     def reset_cari(self):
         self.input_cari.delete(0, tk.END)
-        self.tampilkan_data()
+        self.perbarui_tampilan()
+
+    def terapkan_filter(self):
+        self.perbarui_tampilan()
+
+    def reset_filter(self):
+        self.pilihan_filter.set("Semua Kategori")
+        self.perbarui_tampilan()
 
     def urutkan(self):
-        pilihan = self.pilihan_urut.get()
-
-        kolom = {
-            "Nama": "nama",
-            "Harga Hitam Putih": "harga_hitam_putih",
-            "Harga Warna": "harga_warna",
-            "Harga Cetak": "harga_cetak"
-        }
-
-        hasil = urutkan_data(
-            self.daftar_data,
-            kolom[pilihan]
-        )
-
-        self.tampilkan_data(hasil)
+        self.urutan_aktif = True
+        self.perbarui_tampilan()
 
     def simpan_dan_tampilkan(self):
         simpan_data(self.daftar_data)
-        self.tampilkan_data()
+
+        daftar_kategori = sorted(set(
+            data["kategori"] for data in self.daftar_data
+        ))
+
+        self.pilihan_filter["values"] = (
+            ["Semua Kategori"] + daftar_kategori
+        )
+
+        if self.pilihan_filter.get() not in self.pilihan_filter["values"]:
+            self.pilihan_filter.set("Semua Kategori")
+
+        self.perbarui_tampilan()
 
     def buat_form(self, judul, data_lama=None):
         form = tk.Toplevel(self.root)
@@ -306,6 +384,7 @@ class CetakDekatApp:
 
                 if data_lama:
                     data_baru["id"] = data_lama["id"]
+
                     for tempat in self.daftar_data:
                         if tempat["id"] == data_lama["id"]:
                             tempat.update(data_baru)
@@ -502,6 +581,7 @@ class CetakDekatApp:
             }
 
             harga = int(tempat[kolom_harga[jenis]])
+
             label_harga.config(
                 text=f"Harga per lembar: Rp{harga:,}".replace(",", ".")
             )
