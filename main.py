@@ -1,8 +1,3 @@
-"""
-Program utama aplikasi CetakDekat.
-Menjalankan aplikasi menggunakan Tkinter.
-"""
-
 import tkinter as tk
 from ui import CetakDekatApp
 

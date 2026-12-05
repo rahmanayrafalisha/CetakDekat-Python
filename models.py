@@ -1,8 +1,3 @@
-"""
-Modul models.py
-Mendefinisikan struktur objek tempat fotocopy.
-"""
-
 class TempatFotocopy:
     """Mewakili data sebuah tempat fotocopy."""
 

@@ -1,54 +1,50 @@
-"""
-Modul storage.py
-Mengatur proses membaca dan menyimpan data tempat fotocopy
-menggunakan file CSV.
-"""
-
 import csv
 import os
 
-#tentuin lokasi file csv
 FILE_DATA = os.path.join("data", "tempat_fotocopy.csv")
+
+KOLOM = [
+    "id",
+    "nama",
+    "kategori",
+    "alamat",
+    "kontak",
+    "harga_hitam_putih",
+    "harga_warna",
+    "harga_cetak"
+]
 
 
 def baca_data():
-    """Membaca seluruh data tempat fotocopy dari file CSV."""
-    daftar_tempat = []
+    """Membaca data tempat fotocopy dari file CSV."""
+    os.makedirs("data", exist_ok=True)
+
+    if not os.path.exists(FILE_DATA):
+        simpan_data([])
+        return []
 
     try:
-        with open(FILE_DATA, mode="r", newline="", encoding="utf-8") as file:
+        with open(FILE_DATA, "r", newline="", encoding="utf-8") as file:
             pembaca = csv.DictReader(file)
 
-            for baris in pembaca:
-                daftar_tempat.append(baris)
+            if pembaca.fieldnames != KOLOM:
+                raise ValueError("Format kolom CSV tidak sesuai.")
 
-    except FileNotFoundError:
-        print("File data tidak ditemukan.")
-
-    except (ValueError, csv.Error) as error:
-        print(f"Data tidak dapat dibaca: {error}")
-
-    return daftar_tempat
-
-
-def simpan_data(daftar_tempat):
-    """Menyimpan seluruh data tempat fotocopy ke file CSV."""
-    kolom = [
-        "id",
-        "nama",
-        "kategori",
-        "alamat",
-        "kontak",
-        "harga_hitam_putih",
-        "harga_warna",
-        "harga_cetak"
-    ]
-
-    try:
-        with open(FILE_DATA, mode="w", newline="", encoding="utf-8") as file:
-            penulis = csv.DictWriter(file, fieldnames=kolom)
-            penulis.writeheader()
-            penulis.writerows(daftar_tempat)
+            return list(pembaca)
 
     except (OSError, csv.Error) as error:
-        print(f"Data gagal disimpan: {error}")
+        raise RuntimeError(f"Gagal membaca data: {error}")
+
+
+def simpan_data(daftar_data):
+    """Menyimpan data tempat fotocopy ke file CSV."""
+    os.makedirs("data", exist_ok=True)
+
+    try:
+        with open(FILE_DATA, "w", newline="", encoding="utf-8") as file:
+            penulis = csv.DictWriter(file, fieldnames=KOLOM)
+            penulis.writeheader()
+            penulis.writerows(daftar_data)
+
+    except (OSError, csv.Error) as error:
+        raise RuntimeError(f"Gagal menyimpan data: {error}")

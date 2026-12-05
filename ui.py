@@ -1,10 +1,5 @@
-"""
-Modul ui.py
-Mengatur tampilan sederhana aplikasi CetakDekat.
-"""
-
 import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog
+from tkinter import ttk, messagebox
 
 from models import TempatFotocopy
 from storage import baca_data, simpan_data
@@ -13,12 +8,10 @@ from validasi import validasi_teks, validasi_angka
 
 
 class CetakDekatApp:
-    """Kelas untuk mengatur tampilan aplikasi CetakDekat."""
-
     def __init__(self, root):
         self.root = root
         self.root.title("CetakDekat")
-        self.root.geometry("1000x600")
+        self.root.geometry("1050x650")
         self.root.configure(bg="#FCEEF3")
 
         self.daftar_data = baca_data()
@@ -27,86 +20,108 @@ class CetakDekatApp:
         self.tampilkan_data()
 
     def buat_tampilan(self):
-        """Membuat komponen tampilan aplikasi."""
-
-        # Bagian judul
+        # Judul aplikasi
         header = tk.Frame(self.root, bg="#B9DDF2", pady=15)
         header.pack(fill="x")
 
         tk.Label(
             header,
             text="CETAKDEKAT",
-            font=("Arial", 20, "bold"),
+            font=("Arial", 22, "bold"),
             bg="#B9DDF2",
-            fg="#333333"
+            fg="#477DA8"
         ).pack()
 
         tk.Label(
             header,
-            text="Layanan Fotocopy dan Cetak Dokumen",
+            text="Katalog Tempat Fotocopy dan Cetak",
             font=("Arial", 10),
             bg="#B9DDF2",
-            fg="#444444"
+            fg="#477DA8"
         ).pack()
 
-        # Bagian pencarian
-        frame_atas = tk.Frame(self.root, bg="#FCEEF3")
-        frame_atas.pack(fill="x", padx=20, pady=15)
+        # Bagian utama
+        utama = tk.Frame(self.root, bg="#FCEEF3", padx=20, pady=15)
+        utama.pack(fill="both", expand=True)
+
+        # Pencarian
+        bagian_cari = tk.Frame(utama, bg="#FCEEF3")
+        bagian_cari.pack(fill="x", pady=5)
 
         tk.Label(
-            frame_atas,
+            bagian_cari,
             text="Cari Tempat:",
-            bg="#FCEEF3"
+            bg="#FCEEF3",
+            fg="#477DA8",
+            font=("Arial", 10, "bold")
         ).pack(side="left")
 
-        self.input_cari = tk.Entry(frame_atas, width=25)
-        self.input_cari.pack(side="left", padx=5)
+        self.input_cari = tk.Entry(
+            bagian_cari,
+            font=("Arial", 10),
+            width=30
+        )
+        self.input_cari.pack(side="left", padx=8)
 
         tk.Button(
-            frame_atas,
+            bagian_cari,
             text="Cari",
             command=self.cari,
-            bg="#B9DDF2"
-        ).pack(side="left", padx=3)
+            bg="#B9DDF2",
+            fg="#477DA8",
+            width=10
+        ).pack(side="left")
 
         tk.Button(
-            frame_atas,
-            text="Tampilkan Semua",
-            command=self.tampilkan_data,
-            bg="#F4C6D7"
-        ).pack(side="left", padx=3)
+            bagian_cari,
+            text="Reset",
+            command=self.reset_cari,
+            bg="#F4C6D7",
+            fg="#477DA8",
+            width=10
+        ).pack(side="left", padx=5)
+
+        # Pengurutan
+        bagian_urut = tk.Frame(utama, bg="#FCEEF3")
+        bagian_urut.pack(fill="x", pady=10)
 
         tk.Label(
-            frame_atas,
-            text="Urutkan:",
-            bg="#FCEEF3"
-        ).pack(side="left", padx=(15, 5))
+            bagian_urut,
+            text="Urutkan berdasarkan:",
+            bg="#FCEEF3",
+            fg="#477DA8"
+        ).pack(side="left")
 
         self.pilihan_urut = ttk.Combobox(
-            frame_atas,
-            values=[
-                "nama",
-                "id",
-                "harga_hitam_putih",
-                "harga_warna",
-                "harga_cetak"
-            ],
+            bagian_urut,
+            values=["Nama", "Harga Hitam Putih", "Harga Warna", "Harga Cetak"],
             state="readonly",
-            width=20
+            width=22
         )
-        self.pilihan_urut.set("nama")
-        self.pilihan_urut.pack(side="left")
+        self.pilihan_urut.set("Nama")
+        self.pilihan_urut.pack(side="left", padx=8)
 
         tk.Button(
-            frame_atas,
+            bagian_urut,
             text="Urutkan",
             command=self.urutkan,
-            bg="#B9DDF2"
-        ).pack(side="left", padx=3)
+            bg="#B9DDF2",
+            fg="#477DA8",
+            width=10
+        ).pack(side="left")
 
-        # Bagian tabel
-        frame_tabel = tk.Frame(self.root)
-        frame_tabel.pack(fill="both", expand=True, padx=20, pady=5)
+        # Judul tabel
+        tk.Label(
+            utama,
+            text="Daftar Tempat Fotocopy",
+            font=("Arial", 14, "bold"),
+            bg="#FCEEF3",
+            fg="#477DA8"
+        ).pack(anchor="w", pady=(10, 5))
+
+        # Tabel data
+        bagian_tabel = tk.Frame(utama)
+        bagian_tabel.pack(fill="both", expand=True)
 
         kolom = (
             "id", "nama", "kategori", "alamat",
@@ -115,7 +130,7 @@ class CetakDekatApp:
         )
 
         self.tabel = ttk.Treeview(
-            frame_tabel,
+            bagian_tabel,
             columns=kolom,
             show="headings",
             height=12
@@ -132,70 +147,52 @@ class CetakDekatApp:
             "harga_cetak": "Cetak"
         }
 
-        for nama_kolom in kolom:
-            self.tabel.heading(
-                nama_kolom,
-                text=judul_kolom[nama_kolom]
-            )
-            self.tabel.column(
-                nama_kolom,
-                width=120,
-                anchor="center"
-            )
+        for kolom_id, judul in judul_kolom.items():
+            self.tabel.heading(kolom_id, text=judul)
+            self.tabel.column(kolom_id, width=110, anchor="center")
 
-        scrollbar = ttk.Scrollbar(
-            frame_tabel,
+        self.tabel.column("nama", width=140)
+        self.tabel.column("alamat", width=170)
+
+        scroll = ttk.Scrollbar(
+            bagian_tabel,
             orient="vertical",
             command=self.tabel.yview
         )
+        self.tabel.configure(yscrollcommand=scroll.set)
 
-        self.tabel.configure(yscrollcommand=scrollbar.set)
         self.tabel.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
+        scroll.pack(side="right", fill="y")
 
-        # Bagian tombol
-        frame_tombol = tk.Frame(self.root, bg="#FCEEF3")
-        frame_tombol.pack(pady=20)
+        # Tombol fitur
+        bagian_tombol = tk.Frame(utama, bg="#FCEEF3")
+        bagian_tombol.pack(fill="x", pady=15)
 
-        tk.Button(
-            frame_tombol,
-            text="Tambah Data",
-            command=self.tambah_data,
-            width=15,
-            bg="#F4C6D7"
-        ).pack(side="left", padx=5)
+        tombol = [
+            ("Tambah Data", self.tambah_data, "#B9DDF2"),
+            ("Ubah Data", self.ubah_data, "#F4C6D7"),
+            ("Hapus Data", self.hapus_data, "#F4C6D7"),
+            ("Hitung Biaya", self.hitung_biaya, "#B9DDF2")
+        ]
 
-        tk.Button(
-            frame_tombol,
-            text="Ubah Data",
-            command=self.ubah_data,
-            width=15,
-            bg="#B9DDF2"
-        ).pack(side="left", padx=5)
-
-        tk.Button(
-            frame_tombol,
-            text="Hapus Data",
-            command=self.hapus_data,
-            width=15,
-            bg="#F4C6D7"
-        ).pack(side="left", padx=5)
-
-        tk.Button(
-            frame_tombol,
-            text="Hitung Biaya",
-            command=self.hitung_biaya,
-            width=15,
-            bg="#B9DDF2"
-        ).pack(side="left", padx=5)
+        for teks, perintah, warna in tombol:
+            tk.Button(
+                bagian_tombol,
+                text=teks,
+                command=perintah,
+                bg=warna,
+                fg="#477DA8",
+                font=("Arial", 10, "bold"),
+                width=16,
+                pady=7
+            ).pack(side="left", padx=5)
 
     def tampilkan_data(self, data=None):
-        """Menampilkan data ke dalam tabel."""
-
         for item in self.tabel.get_children():
             self.tabel.delete(item)
 
-        data = self.daftar_data if data is None else data
+        if data is None:
+            data = self.daftar_data
 
         for tempat in data:
             self.tabel.insert(
@@ -214,203 +211,326 @@ class CetakDekatApp:
             )
 
     def cari(self):
-        """Mencari data berdasarkan kata kunci."""
-
         kata_kunci = self.input_cari.get()
         hasil = cari_data(self.daftar_data, kata_kunci)
         self.tampilkan_data(hasil)
 
-        if not hasil:
-            messagebox.showinfo("Informasi", "Data tidak ditemukan.")
+    def reset_cari(self):
+        self.input_cari.delete(0, tk.END)
+        self.tampilkan_data()
 
     def urutkan(self):
-        """Mengurutkan data berdasarkan kolom pilihan."""
+        pilihan = self.pilihan_urut.get()
 
-        try:
-            kolom = self.pilihan_urut.get()
-            hasil = urutkan_data(self.daftar_data, kolom)
-            self.tampilkan_data(hasil)
+        kolom = {
+            "Nama": "nama",
+            "Harga Hitam Putih": "harga_hitam_putih",
+            "Harga Warna": "harga_warna",
+            "Harga Cetak": "harga_cetak"
+        }
 
-        except ValueError as error:
-            messagebox.showerror("Kesalahan", str(error))
+        hasil = urutkan_data(
+            self.daftar_data,
+            kolom[pilihan]
+        )
+
+        self.tampilkan_data(hasil)
+
+    def simpan_dan_tampilkan(self):
+        simpan_data(self.daftar_data)
+        self.tampilkan_data()
+
+    def buat_form(self, judul, data_lama=None):
+        form = tk.Toplevel(self.root)
+        form.title(judul)
+        form.geometry("520x560")
+        form.configure(bg="#FCEEF3")
+        form.resizable(False, False)
+
+        tk.Label(
+            form,
+            text=judul,
+            font=("Arial", 16, "bold"),
+            bg="#FCEEF3",
+            fg="#477DA8"
+        ).pack(pady=15)
+
+        daftar_field = [
+            ("Nama Tempat", "nama"),
+            ("Kategori", "kategori"),
+            ("Alamat", "alamat"),
+            ("Kontak", "kontak"),
+            ("Harga Hitam Putih", "harga_hitam_putih"),
+            ("Harga Warna", "harga_warna"),
+            ("Harga Cetak", "harga_cetak")
+        ]
+
+        input_data = {}
+
+        for label, field in daftar_field:
+            tk.Label(
+                form,
+                text=label,
+                bg="#FCEEF3",
+                fg="#477DA8",
+                anchor="w"
+            ).pack(fill="x", padx=35, pady=(7, 2))
+
+            entry = tk.Entry(form, font=("Arial", 11))
+            entry.pack(fill="x", padx=35, ipady=5)
+
+            if data_lama:
+                entry.insert(0, str(data_lama[field]))
+
+            input_data[field] = entry
+
+        def simpan():
+            try:
+                data_baru = {}
+
+                for field in ["nama", "kategori", "alamat", "kontak"]:
+                    data_baru[field] = validasi_teks(
+                        input_data[field].get(),
+                        field.replace("_", " ").title()
+                    )
+
+                for field in [
+                    "harga_hitam_putih",
+                    "harga_warna",
+                    "harga_cetak"
+                ]:
+                    data_baru[field] = validasi_angka(
+                        input_data[field].get(),
+                        field.replace("_", " ").title()
+                    )
+
+                if data_lama:
+                    data_baru["id"] = data_lama["id"]
+                    for tempat in self.daftar_data:
+                        if tempat["id"] == data_lama["id"]:
+                            tempat.update(data_baru)
+                            break
+                else:
+                    nomor_baru = max(
+                        [int(item["id"]) for item in self.daftar_data],
+                        default=0
+                    ) + 1
+
+                    objek = TempatFotocopy(
+                        nomor_baru,
+                        data_baru["nama"],
+                        data_baru["kategori"],
+                        data_baru["alamat"],
+                        data_baru["kontak"],
+                        data_baru["harga_hitam_putih"],
+                        data_baru["harga_warna"],
+                        data_baru["harga_cetak"]
+                    )
+
+                    self.daftar_data.append(objek.ke_dict())
+
+                self.simpan_dan_tampilkan()
+                form.destroy()
+
+                messagebox.showinfo(
+                    "Berhasil",
+                    "Data berhasil disimpan."
+                )
+
+            except ValueError as error:
+                messagebox.showerror("Input Tidak Valid", str(error))
+
+        tk.Button(
+            form,
+            text="Simpan",
+            command=simpan,
+            bg="#B9DDF2",
+            fg="#477DA8",
+            font=("Arial", 10, "bold"),
+            width=18,
+            pady=7
+        ).pack(pady=20)
 
     def tambah_data(self):
-        """Menambahkan data tempat fotocopy."""
-
-        try:
-            nama = validasi_teks(
-                simpledialog.askstring("Tambah Data", "Nama tempat:") or "",
-                "Nama tempat"
-            )
-            kategori = validasi_teks(
-                simpledialog.askstring("Tambah Data", "Kategori:") or "",
-                "Kategori"
-            )
-            alamat = validasi_teks(
-                simpledialog.askstring("Tambah Data", "Alamat:") or "",
-                "Alamat"
-            )
-            kontak = simpledialog.askstring(
-                "Tambah Data", "Kontak:"
-            ) or "Belum tersedia"
-
-            harga_bw = validasi_angka(
-                simpledialog.askstring("Tambah Data", "Harga hitam putih:") or "",
-                "Harga hitam putih"
-            )
-            harga_warna = validasi_angka(
-                simpledialog.askstring("Tambah Data", "Harga warna:") or "",
-                "Harga warna"
-            )
-            harga_cetak = validasi_angka(
-                simpledialog.askstring("Tambah Data", "Harga cetak:") or "",
-                "Harga cetak"
-            )
-
-            id_baru = str(max(
-                [int(item["id"]) for item in self.daftar_data],
-                default=0
-            ) + 1)
-
-            tempat = TempatFotocopy(
-                id_baru, nama, kategori, alamat, kontak,
-                harga_bw, harga_warna, harga_cetak
-            )
-
-            self.daftar_data.append(tempat.ke_dict())
-            simpan_data(self.daftar_data)
-            self.tampilkan_data()
-
-            messagebox.showinfo("Berhasil", "Data berhasil ditambahkan.")
-
-        except ValueError as error:
-            messagebox.showerror("Kesalahan Input", str(error))
+        self.buat_form("Tambah Tempat Fotocopy")
 
     def ubah_data(self):
-        """Mengubah data tempat fotocopy yang dipilih."""
-
         pilihan = self.tabel.selection()
 
         if not pilihan:
-            messagebox.showwarning("Peringatan", "Pilih data terlebih dahulu.")
+            messagebox.showwarning(
+                "Peringatan",
+                "Pilih data yang ingin diubah."
+            )
             return
 
-        id_data = str(self.tabel.item(pilihan[0])["values"][0])
-        tempat = next(
-            (item for item in self.daftar_data if item["id"] == id_data),
+        id_data = self.tabel.item(pilihan[0])["values"][0]
+
+        data_lama = next(
+            (item for item in self.daftar_data
+             if item["id"] == str(id_data)),
             None
         )
 
-        if tempat is None:
-            return
-
-        try:
-            kolom = [
-                ("nama", "Nama tempat"),
-                ("kategori", "Kategori"),
-                ("alamat", "Alamat"),
-                ("kontak", "Kontak"),
-                ("harga_hitam_putih", "Harga hitam putih"),
-                ("harga_warna", "Harga warna"),
-                ("harga_cetak", "Harga cetak")
-            ]
-
-            for key, label in kolom:
-                nilai = simpledialog.askstring(
-                    "Ubah Data",
-                    label,
-                    initialvalue=str(tempat[key])
-                )
-
-                if nilai is None:
-                    return
-
-                if key.startswith("harga_"):
-                    tempat[key] = validasi_angka(nilai, label)
-                else:
-                    tempat[key] = validasi_teks(nilai, label)
-
-            simpan_data(self.daftar_data)
-            self.tampilkan_data()
-            messagebox.showinfo("Berhasil", "Data berhasil diubah.")
-
-        except ValueError as error:
-            messagebox.showerror("Kesalahan Input", str(error))
+        if data_lama:
+            self.buat_form("Ubah Tempat Fotocopy", data_lama)
 
     def hapus_data(self):
-        """Menghapus data tempat fotocopy yang dipilih."""
-
         pilihan = self.tabel.selection()
 
         if not pilihan:
-            messagebox.showwarning("Peringatan", "Pilih data terlebih dahulu.")
+            messagebox.showwarning(
+                "Peringatan",
+                "Pilih data yang ingin dihapus."
+            )
             return
 
         id_data = str(self.tabel.item(pilihan[0])["values"][0])
 
-        if messagebox.askyesno("Konfirmasi", "Hapus data ini?"):
+        konfirmasi = messagebox.askyesno(
+            "Konfirmasi",
+            "Yakin ingin menghapus data ini?"
+        )
+
+        if konfirmasi:
             self.daftar_data = [
                 item for item in self.daftar_data
                 if item["id"] != id_data
             ]
 
-            simpan_data(self.daftar_data)
-            self.tampilkan_data()
-            messagebox.showinfo("Berhasil", "Data berhasil dihapus.")
+            self.simpan_dan_tampilkan()
+
+            messagebox.showinfo(
+                "Berhasil",
+                "Data berhasil dihapus."
+            )
 
     def hitung_biaya(self):
-        """Menghitung biaya layanan fotocopy."""
-
         pilihan = self.tabel.selection()
 
         if not pilihan:
-            messagebox.showwarning("Peringatan", "Pilih tempat fotocopy dahulu.")
+            messagebox.showwarning(
+                "Peringatan",
+                "Pilih tempat fotocopy terlebih dahulu."
+            )
             return
 
         id_data = str(self.tabel.item(pilihan[0])["values"][0])
+
         tempat = next(
-            (item for item in self.daftar_data if item["id"] == id_data),
+            (item for item in self.daftar_data
+             if item["id"] == id_data),
             None
         )
 
-        if tempat is None:
+        if not tempat:
             return
 
-        layanan = simpledialog.askstring(
-            "Hitung Biaya",
-            "Pilih layanan:\n1. Hitam Putih\n2. Warna\n3. Cetak Dokumen"
+        form = tk.Toplevel(self.root)
+        form.title("Hitung Biaya")
+        form.geometry("420x400")
+        form.configure(bg="#FCEEF3")
+        form.resizable(False, False)
+
+        tk.Label(
+            form,
+            text="Hitung Biaya Fotocopy",
+            font=("Arial", 16, "bold"),
+            bg="#FCEEF3",
+            fg="#477DA8"
+        ).pack(pady=15)
+
+        tk.Label(
+            form,
+            text="Tempat: " + tempat["nama"],
+            bg="#FCEEF3",
+            fg="#477DA8"
+        ).pack(pady=5)
+
+        tk.Label(
+            form,
+            text="Pilih Layanan",
+            bg="#FCEEF3",
+            fg="#477DA8"
+        ).pack(pady=5)
+
+        layanan = ttk.Combobox(
+            form,
+            values=["Hitam Putih", "Warna", "Cetak"],
+            state="readonly",
+            width=25
         )
+        layanan.pack(pady=5)
+        layanan.set("Hitam Putih")
 
-        if layanan is None:
-            return
+        tk.Label(
+            form,
+            text="Jumlah Lembar",
+            bg="#FCEEF3",
+            fg="#477DA8"
+        ).pack(pady=5)
 
-        daftar_harga = {
-            "1": ("Fotocopy Hitam Putih", int(tempat["harga_hitam_putih"])),
-            "2": ("Fotocopy Warna", int(tempat["harga_warna"])),
-            "3": ("Cetak Dokumen", int(tempat["harga_cetak"]))
-        }
+        jumlah = tk.Entry(form, width=28)
+        jumlah.pack(pady=5)
 
-        if layanan not in daftar_harga:
-            messagebox.showerror("Kesalahan", "Pilihan layanan tidak tersedia.")
-            return
-
-        jumlah = simpledialog.askinteger(
-            "Hitung Biaya",
-            "Masukkan jumlah pesanan:",
-            minvalue=1
+        label_harga = tk.Label(
+            form,
+            text="Harga per lembar: Rp0",
+            bg="#FCEEF3",
+            fg="#477DA8"
         )
+        label_harga.pack(pady=10)
 
-        if jumlah is None:
-            return
-
-        nama_layanan, harga = daftar_harga[layanan]
-        total = hitung_total(harga, jumlah)
-
-        messagebox.showinfo(
-            "Hasil Perhitungan",
-            f"Tempat: {tempat['nama']}\n"
-            f"Layanan: {nama_layanan}\n"
-            f"Harga satuan: Rp{harga:,}\n"
-            f"Jumlah: {jumlah}\n"
-            f"Total biaya: Rp{total:,}"
+        label_total = tk.Label(
+            form,
+            text="Total Biaya: Rp0",
+            font=("Arial", 14, "bold"),
+            bg="#DDEFFC",
+            fg="#477DA8",
+            padx=15,
+            pady=12
         )
+        label_total.pack(pady=15)
+
+        def perbarui_total(event=None):
+            jenis = layanan.get()
+
+            kolom_harga = {
+                "Hitam Putih": "harga_hitam_putih",
+                "Warna": "harga_warna",
+                "Cetak": "harga_cetak"
+            }
+
+            harga = int(tempat[kolom_harga[jenis]])
+            label_harga.config(
+                text=f"Harga per lembar: Rp{harga:,}".replace(",", ".")
+            )
+
+            try:
+                banyak = int(jumlah.get())
+
+                if banyak > 0:
+                    total = hitung_total(harga, banyak)
+                    label_total.config(
+                        text=f"Total Biaya: Rp{total:,}".replace(",", ".")
+                    )
+                else:
+                    label_total.config(text="Total Biaya: Rp0")
+
+            except ValueError:
+                label_total.config(text="Total Biaya: Rp0")
+
+        layanan.bind("<<ComboboxSelected>>", perbarui_total)
+        jumlah.bind("<KeyRelease>", perbarui_total)
+
+        tk.Button(
+            form,
+            text="Tutup",
+            command=form.destroy,
+            bg="#F4C6D7",
+            fg="#477DA8",
+            width=15,
+            pady=6
+        ).pack(pady=10)
+
+        perbarui_total()

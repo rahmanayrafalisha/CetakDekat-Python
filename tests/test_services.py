@@ -1,9 +1,3 @@
-
-"""
-Pengujian fungsi pada modul services.py.
-Menggunakan library unittest.
-"""
-
 import unittest
 
 from services import cari_data, urutkan_data, filter_data, hitung_total

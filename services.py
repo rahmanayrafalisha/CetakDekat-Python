@@ -1,9 +1,3 @@
-"""
-Modul services.py
-Mengelola pencarian, pengurutan, filter, dan perhitungan biaya.
-"""
-
-
 def cari_data(daftar_data, kata_kunci):
     """Mencari tempat fotocopy berdasarkan ID, nama, atau kategori."""
     kata_kunci = kata_kunci.lower().strip()

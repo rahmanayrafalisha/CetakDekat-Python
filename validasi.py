@@ -1,9 +1,3 @@
-"""
-Modul validasi.py
-Berisi fungsi untuk memeriksa kebenaran input pengguna.
-"""
-
-
 def validasi_teks(teks, nama_field):
     """Memastikan input teks tidak kosong."""
     if not teks.strip():
@@ -13,17 +7,16 @@ def validasi_teks(teks, nama_field):
 
 
 def validasi_angka(nilai, nama_field):
-    """Memastikan input berupa angka positif."""
+    """Memastikan input berupa angka positif atau nol."""
     try:
         angka = int(nilai)
-
-        if angka < 0:
-            raise ValueError(f"{nama_field} tidak boleh negatif.")
-
-        return angka
-
     except ValueError:
-        raise ValueError(f"{nama_field} harus berupa angka positif atau nol.")
+        raise ValueError(f"{nama_field} harus berupa angka.")
+
+    if angka < 0:
+        raise ValueError(f"{nama_field} tidak boleh negatif.")
+
+    return angka
 
 
 def validasi_jumlah(jumlah):
